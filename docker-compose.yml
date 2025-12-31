@@ -1,0 +1,55 @@
+# docker-compose.yml
+# 照片时间批量修复工具
+
+version: '3.8'
+
+services:
+  photo-time-fixer:
+    build: .
+    container_name: photo-time-fixer
+    restart: unless-stopped
+    ports:
+      - "5000:5000"  # 主机端口:容器端口
+    
+    # 关键配置：将NAS的照片目录映射到容器内
+    volumes:
+      # 格式：- "宿主机目录:容器内目录"
+      # 请将 /volume1/photo 替换为你NAS上照片的实际路径
+      - "/volume1/photo:/photos:rw"
+      
+      # 可选：将配置目录映射到宿主机，方便修改
+      - "./config:/app/config:rw"
+    
+    # 环境变量配置
+    environment:
+      - DEBUG=false
+      - PORT=5000
+      - TZ=Asia/Shanghai  # 设置时区，根据你的位置修改
+    
+    # 资源限制（对于90G照片处理很重要）
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 512M
+    
+    # 健康检查
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/api/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    
+    # 日志配置
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+# 可选：如果需要数据库或缓存服务可以在这里添加
+#  networks:
+#    default:
+#      name: photo-time-network

@@ -1,0 +1,11 @@
+# Python包依赖
+Flask==2.3.3
+Flask-CORS==4.0.0
+Pillow==10.0.0
+piexif==1.1.3
+Werkzeug==2.3.7
+gunicorn==21.2.0  # 可选，用于生产环境
+
+# 开发依赖（可选）
+# pytest==7.4.2
+# black==23.9.1
